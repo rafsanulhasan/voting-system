@@ -1,11 +1,13 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Hybrid;
+
+using StackExchange.Redis;
 
 using VotingSystem.ApiService.Infrastructure.Database;
 using VotingSystem.ApiService.Polls;
 
 using Wolverine;
 using Wolverine.RabbitMQ;
-using StackExchange.Redis;
 
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 
@@ -27,9 +29,15 @@ builder.Services.AddDbContext<PollDbContext>(options =>
 
 IConnectionMultiplexer connectionMultiplexer = await ConnectionMultiplexer.ConnectAsync(builder.Configuration.GetConnectionString("Redis")!);
 
-builder.Services.AddStackExchangeRedisCache(opts
-    => opts.ConnectionMultiplexerFactory = () => Task.FromResult(connectionMultiplexer));
-builder.Services.AddHybridCache();
+builder.Services.AddStackExchangeRedisCache(opts =>
+{
+    opts.ConnectionMultiplexerFactory = () => Task.FromResult(connectionMultiplexer);
+    opts.InstanceName = "VotingSystemApiService:";
+});
+builder.Services.AddHybridCache(options =>
+{
+    options.DefaultEntryOptions = new HybridCacheEntryOptions { Expiration = TimeSpan.FromMinutes(10) };
+});
 
 builder.Services.AddWolverine(opts =>
 {
