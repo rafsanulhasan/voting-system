@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Hybrid;
 
@@ -70,8 +71,17 @@ if (app.Environment.IsDevelopment())
 
 app.MapGet("/polls", async (IMessageBus bus, CancellationToken ct) =>
 {
-    List<Poll> polls = await bus.InvokeAsync<List<Poll>>(new GetAllPollsRequest(), ct);
-    return Results.Ok(polls);
+    return await bus.InvokeAsync<IAsyncEnumerable<Poll>>(new GetAllPollsRequest(), ct);
+});
+
+app.MapGet("/polls/{id}", async (Guid id, IMessageBus bus, CancellationToken ct) =>
+{
+    return await bus.InvokeAsync<IAsyncEnumerable<PollAnswer>>(new GetPollAnswersRequest(id), ct);
+});
+
+app.MapPost("/polls/vote/{id}", async (Guid id, [FromBody] PollAnswer pollAnswer, [FromHeader] string userId, IMessageBus bus, CancellationToken ct) =>
+{
+    await bus.InvokeAsync<bool>(new VoteOnPollRequestCommand(id, userId, pollAnswer), ct);
 });
 
 await app.RunAsync();

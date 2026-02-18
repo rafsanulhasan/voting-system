@@ -22,12 +22,13 @@ public static class PollHandler
         return pollService.GetPollAnswers(req.PollId, ct);
     }
 
-    public static async ValueTask HandleAsync(
+    public static async ValueTask<bool> HandleAsync(
         VoteOnPollRequestCommand req,
         MessageContext msgContext)
     {
         await msgContext.PublishAsync(
             new UserVotedEvent(req.PollId, req.UserId, req.PollAnswer));
+        return true;
     }
 
     public static async ValueTask<Result<Unit>> HandleAsync(
