@@ -1,0 +1,40 @@
+services:
+    postgres:
+        container_name: postgres
+        image: postgres:17
+        environment:
+            - POSTGRES_PASSWORD=${DbServerPassword:-P0StGr35**}
+            - POSTGRES_DB=voting_system 
+        ports:
+            - 7432:5432 
+        volumes:
+            #- ./data/db/sql:/docker-entrypoint-initdb.d/:ro 
+            - ./data/db/data:/var/lib/postgresql/data:rw 
+        restart: unless-stopped
+
+    redis:
+        container_name: redis
+        image: redis:7.2.0-alpine
+        ports:
+            - "7379:6379"
+        restart: unless-stopped
+        
+    rabbit:
+        container_name: rabbit
+        image: rabbitmq:4.2.4-management
+        ports:
+            - "15672:15672"
+            - "5672:5672"
+        restart: unless-stopped
+
+    api.votingsystem:
+        image: bs23/voting-system-api
+        build:
+            context: .
+            dockerfile: VotingSystem.ApiService/Dockerfile
+
+    app.votingsystem:
+        image: bs23/voting-system-api
+        build:
+            context: .
+            dockerfile: VotingSystem.ApiService/Dockerfile

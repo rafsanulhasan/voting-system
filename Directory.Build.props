@@ -1,0 +1,14 @@
+<Project>
+  <PropertyGroup>
+	<LangVersion>12</LangVersion>
+	<ImplicitUsings>true</ImplicitUsings>
+	<Nullable>enable</Nullable>
+	<AssemblyName>$(MSBuildProjectName)</AssemblyName>
+	<RootNamespace>$(MSBuildProjectName.Replace(" ", "_"))</RootNamespace>
+	<GenerateDocumentationFile>True</GenerateDocumentationFile>
+	<DocumentationFile>$(ProjectDir)\bin\$(Configuration)\$(TargetFramework)\$(AssemblyName).xml</DocumentationFile>
+	<PublishDocumentationFile>true</PublishDocumentationFile>
+	<PublishReferencesDocumentationFiles>true</PublishReferencesDocumentationFiles>
+	<NoWarn>$(NoWarn);1591;CS1591</NoWarn>
+  </PropertyGroup>
+</Project>

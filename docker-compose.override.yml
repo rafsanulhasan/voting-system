@@ -1,0 +1,30 @@
+services:
+    api.votingsystem:
+        environment:
+            - ASPNETCORE_ENVIRONMENT=Development
+            - ConnectionStrings__VotingSystemDb=Host=postgres;Port=5432;Database=voting_system;Username=postgres;Password=${DbServerPassword:-P0StGr35**} 
+            - ConnectionStrings__Redis=redis:6379
+            - ConnectionStrings__RabbitMQ=rabbit:5672
+        ports:
+            - "5001:5001"
+        volumes:
+            - ${APPDATA}/Microsoft/UserSecrets:/home/app/.microsoft/usersecrets:ro
+            - ${APPDATA}/ASP.NET/Https:/home/app/.aspnet/https:ro
+        restart: unless-stopped
+        env_file: 
+            - .env
+
+    app.votingsystem:
+        environment:
+            - ASPNETCORE_ENVIRONMENT=Development
+            - ASPNETCORE_HTTP_PORTS=5002
+        ports:
+            - "5002:5002"
+        volumes:
+            - ${APPDATA}/Microsoft/UserSecrets:/home/app/.microsoft/usersecrets:ro
+            - ${APPDATA}/ASP.NET/Https:/home/app/.aspnet/https:ro
+        networks:
+            - net 
+        restart: always
+        env_file: 
+            - .env
