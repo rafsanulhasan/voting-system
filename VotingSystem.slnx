@@ -1,16 +1,29 @@
 <Solution>
+  <Folder Name="/Backend/">
+    <Project Path="ApiService/VotingSystem.ApiService.csproj" />
+  </Folder>
+  <Folder Name="/Frontend/">
+    <Project Path="Web/Client/VotingSystem.Web.Client.csproj" />
+    <Project Path="Web/Server/VotingSystem.Web.csproj" />
+  </Folder>
+  <Folder Name="/Shared/">
+    <Project Path="Shared/VotingSystem.Shared.csproj" />
+  </Folder>
+  <Folder Name="/Modules/">
+    <File Path="Modules/Directory.Build.Props" />
+    <Project Path="Modules/Poll/Poll.csproj" Id="8e8a7068-94d8-427f-8928-b7a696a79a8d" />
+    <Project Path="Modules/Voting/Voting.csproj" Id="56cbe10f-ddb2-494a-af1a-f102c5eaaff4" />
+  </Folder>
   <Folder Name="/Solution Items/">
     <File Path=".dockerignore" />
     <File Path=".editorconfig" />
     <File Path=".gitignore" />
     <File Path="Directory.Build.props" />
   </Folder>
+  <Folder Name="/Tests/">
+    <Project Path="Tests/VotingSystem.Tests.csproj" />
+  </Folder>
   <Project Path="docker-compose.dcproj">
     <Build />
   </Project>
-  <Project Path="VotingSystem.ApiService/VotingSystem.ApiService.csproj" />
-  <Project Path="VotingSystem.Shared/VotingSystem.Shared.csproj" />
-  <Project Path="VotingSystem.Tests/VotingSystem.Tests.csproj" />
-  <Project Path="VotingSystem.Web/VotingSystem.Web.Client/VotingSystem.Web.Client.csproj" />
-  <Project Path="VotingSystem.Web/VotingSystem.Web/VotingSystem.Web.csproj" />
 </Solution>

@@ -267,8 +267,10 @@ public async Task<Option<Poll>> GetPollAsync(Guid id, CancellationToken ct)
 - `VotingSystem.Web/.editorconfig` overrides CA2007=warning, MA0004=warning, S3216=none
 - `VotingSystem.Shared/.editorconfig` overrides CA2007=warning, MA0004=warning, S3216=none
 
-### No Blocking Calls in Async Methods
-Do not use `.Result`, `.Wait()`, `.GetAwaiter().GetResult()` inside async methods. Enforced by `MA0042` and `S4462` (both **warning**).
+### No Blocking Async Calls (Never)
+Do not use `.Result`, `.Wait()`, or `.GetAwaiter().GetResult()` **anywhere** in application code.
+Always make the caller async and use `await` instead. This rule applies even outside async methods to avoid deadlocks,
+thread pool starvation, and hidden latency spikes. Enforced by `MA0042` and `S4462` (both **warning**).
 
 ```csharp
 // ✅ Correct

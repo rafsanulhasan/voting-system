@@ -2,11 +2,13 @@
   "solution": {
     "path": "VotingSystem.slnx",
     "projects": [
-      "VotingSystem.ApiService\\VotingSystem.ApiService.csproj",
-      "VotingSystem.Shared\\VotingSystem.Shared.csproj",
-      "VotingSystem.Tests\\VotingSystem.Tests.csproj",
-      "VotingSystem.Web\\VotingSystem.Web\\VotingSystem.Web.csproj",
-      "VotingSystem.Web\\VotingSystem.Web.Client\\VotingSystem.Web.Client.csproj"
+      "ApiService\\VotingSystem.ApiService.csproj",
+      "Modules\\Poll\\Poll.csproj",
+      "Modules\\Voting\\Voting.csproj",
+      "Shared\\VotingSystem.Shared.csproj",
+      "Tests\\VotingSystem.Tests.csproj",
+      "Web\\Server\\VotingSystem.Web.csproj",
+      "Web\\Client\\VotingSystem.Web.Client.csproj"
     ]
   }
 }
