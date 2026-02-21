@@ -1,0 +1,390 @@
+# Global Analyzer Configuration
+# Applied to all projects via Directory.Build.props
+# See: https://learn.microsoft.com/en-us/dotnet/fundamentals/code-analysis/configuration-files
+
+is_global = true
+
+###############################
+# Meziantou.Analyzer Rules    #
+###############################
+
+# MA0001: StringComparison is missing
+dotnet_diagnostic.MA0001.severity = warning
+
+# MA0002: IEqualityComparer<string> or IComparer<string> is missing
+dotnet_diagnostic.MA0002.severity = warning
+
+# MA0003: Add argument name to improve readability (named arguments)
+dotnet_diagnostic.MA0003.severity = none
+
+# MA0004: Use Task.ConfigureAwait — NONE for API (no SynchronizationContext)
+# Frontend projects override to WARNING via project-level .editorconfig
+dotnet_diagnostic.MA0004.severity = none
+
+# MA0005: Use Array.Empty<T>()
+dotnet_diagnostic.MA0005.severity = warning
+
+# MA0006: Use String.Equals instead of ==
+dotnet_diagnostic.MA0006.severity = warning
+
+# MA0009: Add regex evaluation timeout
+dotnet_diagnostic.MA0009.severity = warning
+
+# MA0011: IFormatProvider is missing
+dotnet_diagnostic.MA0011.severity = warning
+
+# MA0015: Specify the parameter name in ArgumentException
+dotnet_diagnostic.MA0015.severity = warning
+
+# MA0016: Prefer using collection abstraction instead of implementation
+dotnet_diagnostic.MA0016.severity = suggestion
+
+# MA0018: Do not declare static members on generic types
+dotnet_diagnostic.MA0018.severity = suggestion
+
+# MA0026: Fix TODO comment
+dotnet_diagnostic.MA0026.severity = suggestion
+
+# MA0029: Combine LINQ methods
+dotnet_diagnostic.MA0029.severity = suggestion
+
+# MA0036: Make class static
+dotnet_diagnostic.MA0036.severity = suggestion
+
+# MA0040: Forward the CancellationToken parameter to methods that accept one
+dotnet_diagnostic.MA0040.severity = error
+
+# MA0042: Do not use blocking calls in an async method
+dotnet_diagnostic.MA0042.severity = warning
+
+# MA0045: Do not use blocking calls in a sync method (may cause deadlocks)
+dotnet_diagnostic.MA0045.severity = suggestion
+
+# MA0046: Use EventHandler<T> to declare events
+dotnet_diagnostic.MA0046.severity = warning
+
+# MA0047: Declare types in namespaces
+dotnet_diagnostic.MA0047.severity = error
+
+# MA0048: File name must match type name
+dotnet_diagnostic.MA0048.severity = warning
+
+# MA0049: Type name should not match containing namespace
+dotnet_diagnostic.MA0049.severity = warning
+
+# MA0051: Method is too long
+dotnet_diagnostic.MA0051.severity = warning
+
+# MA0053: Make class sealed (enforces our 'sealed on all concrete types' convention)
+dotnet_diagnostic.MA0053.severity = warning
+
+# MA0054: Embed the caught exception as innerException
+dotnet_diagnostic.MA0054.severity = warning
+
+# MA0055: Do not use finalizer
+dotnet_diagnostic.MA0055.severity = warning
+
+# MA0056: Do not call overridable members in constructor
+dotnet_diagnostic.MA0056.severity = warning
+
+# MA0058: Unknown parameter name
+dotnet_diagnostic.MA0058.severity = error
+
+# MA0063: Use Where before OrderBy
+dotnet_diagnostic.MA0063.severity = suggestion
+
+# MA0076: Do not use implicit culture-sensitive ToString in interpolated strings
+dotnet_diagnostic.MA0076.severity = warning
+
+# MA0097: A class that implements IComparable<T> should also implement IEquatable<T>
+dotnet_diagnostic.MA0097.severity = suggestion
+
+# MA0110: Use the Regex source generator
+dotnet_diagnostic.MA0110.severity = suggestion
+
+###############################
+# SonarQube Extended Rules    #
+###############################
+
+# S1066: Collapsible "if" statements should be merged
+dotnet_diagnostic.S1066.severity = suggestion
+
+# S1075: URIs should not be hardcoded
+dotnet_diagnostic.S1075.severity = warning
+
+# S1104: Fields should not have public accessibility
+dotnet_diagnostic.S1104.severity = error
+
+# S1116: Empty statements should be removed
+dotnet_diagnostic.S1116.severity = warning
+
+# S1125: Boolean expressions should not be gratuitous
+dotnet_diagnostic.S1125.severity = warning
+
+# S1128: Unused "using" should be removed
+dotnet_diagnostic.S1128.severity = error
+
+# S1144: Unused private types or members should be removed
+dotnet_diagnostic.S1144.severity = warning
+
+# S1168: Empty arrays and collections should be returned instead of null
+dotnet_diagnostic.S1168.severity = warning
+
+# S1186: Methods should not be empty
+dotnet_diagnostic.S1186.severity = warning
+
+# S1199: Nested code blocks should not be used
+dotnet_diagnostic.S1199.severity = suggestion
+
+# S1210: "Equals" and the comparison operators should be overridden when implementing "IComparable"
+dotnet_diagnostic.S1210.severity = warning
+
+# S1215: "GC.Collect" should not be called
+dotnet_diagnostic.S1215.severity = error
+
+# S1264: A "while" loop should be used instead of a "for" loop
+dotnet_diagnostic.S1264.severity = suggestion
+
+# S1449: Culture should be specified for string operations
+dotnet_diagnostic.S1449.severity = warning
+
+# S1751: Loops with at most one iteration should be refactored
+dotnet_diagnostic.S1751.severity = warning
+
+# S1854: Unused assignments should be removed
+dotnet_diagnostic.S1854.severity = warning
+
+# S2148: Underscores should be used to make large numbers readable
+dotnet_diagnostic.S2148.severity = suggestion
+
+# S2234: Parameters should be passed in the correct order
+dotnet_diagnostic.S2234.severity = error
+
+# S2292: Trivial properties should be auto-implemented
+dotnet_diagnostic.S2292.severity = suggestion
+
+# S2365: Properties should not make collection or array copies
+dotnet_diagnostic.S2365.severity = warning
+
+# S2436: Types and methods should not have too many generic parameters
+dotnet_diagnostic.S2436.severity = suggestion
+
+# S2589: Boolean expressions should not be gratuitous
+dotnet_diagnostic.S2589.severity = warning
+
+# S2692: "IndexOf" checks should not be for positive numbers
+dotnet_diagnostic.S2692.severity = warning
+
+# S2696: Instance members should not write to "static" fields
+dotnet_diagnostic.S2696.severity = warning
+
+# S2971: "IEnumerable" LINQs should be simplified
+dotnet_diagnostic.S2971.severity = suggestion
+
+# S3220: Method calls should not resolve ambiguously to overloads with "params"
+dotnet_diagnostic.S3220.severity = warning
+
+# S3236: Caller information arguments should not be provided explicitly
+dotnet_diagnostic.S3236.severity = warning
+
+# S3358: Ternary operators should not be nested
+dotnet_diagnostic.S3358.severity = warning
+
+# S3400: Methods should not return constants
+dotnet_diagnostic.S3400.severity = suggestion
+
+# S3433: Test method should contain at least one assertion
+dotnet_diagnostic.S3433.severity = error
+
+# S3459: Unassigned members should be removed
+dotnet_diagnostic.S3459.severity = warning
+
+# S3776: Cognitive Complexity of methods should not be too high
+dotnet_diagnostic.S3776.severity = warning
+
+# S3871: Exception types should be "public"
+dotnet_diagnostic.S3871.severity = warning
+
+# S3928: Parameter names used in ArgumentException constructors should match method parameter names
+dotnet_diagnostic.S3928.severity = error
+
+# S3949: Calculations should not overflow
+dotnet_diagnostic.S3949.severity = error
+
+# S3966: Objects should not be disposed more than once
+dotnet_diagnostic.S3966.severity = warning
+
+# S3971: "GC.SuppressFinalize" should not be called
+dotnet_diagnostic.S3971.severity = warning
+
+# S4018: Generic methods should provide type parameters
+dotnet_diagnostic.S4018.severity = suggestion
+
+# S4158: Empty collections should not be accessed or iterated
+dotnet_diagnostic.S4158.severity = warning
+
+# S4220: Events should be invoked
+dotnet_diagnostic.S4220.severity = warning
+
+# S4462: Calls to "async" methods should not be blocking
+dotnet_diagnostic.S4462.severity = warning
+
+# S4583: Calls to "Debug.Fail" should be avoided
+dotnet_diagnostic.S4583.severity = warning
+
+# S4830: Server certificates should be verified
+dotnet_diagnostic.S4830.severity = error
+
+# S5773: Types allowed to be deserialized should be restricted
+dotnet_diagnostic.S5773.severity = warning
+
+# S6354: Use a testable DateTime for unit tests
+dotnet_diagnostic.S6354.severity = warning
+
+# S6562: Always set the "DateTimeKind" when creating new "DateTime" instances
+dotnet_diagnostic.S6562.severity = warning
+
+# S6580: Use a format provider when parsing date and time
+dotnet_diagnostic.S6580.severity = warning
+
+# S6608: Prefer indexing instead of Enumerable methods on types with an indexer
+dotnet_diagnostic.S6608.severity = suggestion
+
+# S6618: "string.Create" should be used instead of "FormattableString"
+dotnet_diagnostic.S6618.severity = suggestion
+
+###############################
+# Additional CA Rules         #
+###############################
+
+# CA1000: Do not declare static members on generic types
+dotnet_diagnostic.CA1000.severity = suggestion
+
+# CA1010: Generic interface should also be implemented
+dotnet_diagnostic.CA1010.severity = suggestion
+
+# CA1016: Mark assemblies with AssemblyVersionAttribute
+dotnet_diagnostic.CA1016.severity = warning
+
+# CA1018: Mark attributes with AttributeUsageAttribute
+dotnet_diagnostic.CA1018.severity = warning
+
+# CA1036: Override methods on comparable types
+dotnet_diagnostic.CA1036.severity = warning
+
+# CA1051: Do not declare visible instance fields
+dotnet_diagnostic.CA1051.severity = error
+
+# CA1054: URI parameters should not be strings
+dotnet_diagnostic.CA1054.severity = suggestion
+
+# CA1055: URI return values should not be strings
+dotnet_diagnostic.CA1055.severity = suggestion
+
+# CA1056: URI properties should not be strings
+dotnet_diagnostic.CA1056.severity = suggestion
+
+# CA1063: Implement IDisposable Correctly
+dotnet_diagnostic.CA1063.severity = warning
+
+# CA1064: Exceptions should be public
+dotnet_diagnostic.CA1064.severity = warning
+
+# CA1068: CancellationToken parameters must come last
+dotnet_diagnostic.CA1068.severity = error
+
+# CA1308: Normalize strings to uppercase
+dotnet_diagnostic.CA1308.severity = suggestion
+
+# CA1507: Use nameof to express symbol names
+dotnet_diagnostic.CA1507.severity = warning
+
+# CA1711: Identifiers should not have incorrect suffix
+dotnet_diagnostic.CA1711.severity = suggestion
+
+# CA1715: Identifiers should have correct prefix
+dotnet_diagnostic.CA1715.severity = warning
+
+# CA1725: Parameter names should match base declaration
+dotnet_diagnostic.CA1725.severity = warning
+
+# CA1805: Do not initialize unnecessarily
+dotnet_diagnostic.CA1805.severity = warning
+
+# CA1812: Avoid uninstantiated internal classes
+dotnet_diagnostic.CA1812.severity = none
+
+# CA1822: Mark members as static
+dotnet_diagnostic.CA1822.severity = suggestion
+
+# CA1825: Avoid zero-length array allocations
+dotnet_diagnostic.CA1825.severity = warning
+
+# CA1841: Prefer Dictionary.Contains methods
+dotnet_diagnostic.CA1841.severity = warning
+
+# CA1845: Use span-based string.Concat
+dotnet_diagnostic.CA1845.severity = suggestion
+
+# CA1849: Call async methods when in async method
+dotnet_diagnostic.CA1849.severity = warning
+
+# CA1852: Seal internal types
+dotnet_diagnostic.CA1852.severity = warning
+
+# CA1854: Prefer IDictionary.TryGetValue(TKey, out TValue)
+dotnet_diagnostic.CA1854.severity = warning
+
+# CA1860: Avoid using Enumerable.Any() extension method
+dotnet_diagnostic.CA1860.severity = suggestion
+
+# CA1861: Avoid constant arrays as arguments
+dotnet_diagnostic.CA1861.severity = warning
+
+# CA2000: Dispose objects before losing scope
+dotnet_diagnostic.CA2000.severity = warning
+
+# CA2008: Do not create tasks without passing a TaskScheduler
+dotnet_diagnostic.CA2008.severity = warning
+
+# CA2012: Use ValueTasks correctly
+dotnet_diagnostic.CA2012.severity = warning
+
+# CA2100: Review SQL queries for security vulnerabilities
+dotnet_diagnostic.CA2100.severity = error
+
+# CA2200: Rethrow to preserve stack details
+dotnet_diagnostic.CA2200.severity = error
+
+# CA2208: Instantiate argument exceptions correctly
+dotnet_diagnostic.CA2208.severity = error
+
+# CA2211: Non-constant fields should not be visible
+dotnet_diagnostic.CA2211.severity = error
+
+# CA2213: Disposable fields should be disposed
+dotnet_diagnostic.CA2213.severity = warning
+
+# CA2215: Dispose methods should call base class dispose
+dotnet_diagnostic.CA2215.severity = warning
+
+# CA2219: Do not raise exceptions in finally clauses
+dotnet_diagnostic.CA2219.severity = error
+
+# CA2225: Operator overloads have named alternates
+dotnet_diagnostic.CA2225.severity = none
+
+# CA2227: Collection properties should be read only
+dotnet_diagnostic.CA2227.severity = warning
+
+# CA2241: Provide correct arguments to formatting methods
+dotnet_diagnostic.CA2241.severity = error
+
+# CA2245: Do not assign a property to itself
+dotnet_diagnostic.CA2245.severity = error
+
+# CA2249: Consider using String.Contains instead of String.IndexOf
+dotnet_diagnostic.CA2249.severity = warning
+
+# CA2252: Opt in to preview features
+dotnet_diagnostic.CA2252.severity = none

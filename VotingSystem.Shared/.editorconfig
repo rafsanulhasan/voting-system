@@ -1,0 +1,13 @@
+# Frontend override — Shared Blazor components HAVE a SynchronizationContext
+# ConfigureAwait(false) is REQUIRED to avoid deadlocks
+
+[*.cs]
+
+### CA2007: Must use ConfigureAwait(false) — frontend has SynchronizationContext ###
+dotnet_diagnostic.CA2007.severity = warning
+
+### MA0004: Must use ConfigureAwait(false) — frontend has SynchronizationContext ###
+dotnet_diagnostic.MA0004.severity = warning
+
+### S3216: Do NOT warn about ConfigureAwait usage — it IS required here ###
+dotnet_diagnostic.S3216.severity = none

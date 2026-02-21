@@ -1,0 +1,16 @@
+<Solution>
+  <Folder Name="/Solution Items/">
+    <File Path=".dockerignore" />
+    <File Path=".editorconfig" />
+    <File Path=".gitignore" />
+    <File Path="Directory.Build.props" />
+  </Folder>
+  <Project Path="docker-compose.dcproj">
+    <Build />
+  </Project>
+  <Project Path="VotingSystem.ApiService/VotingSystem.ApiService.csproj" />
+  <Project Path="VotingSystem.Shared/VotingSystem.Shared.csproj" />
+  <Project Path="VotingSystem.Tests/VotingSystem.Tests.csproj" />
+  <Project Path="VotingSystem.Web/VotingSystem.Web.Client/VotingSystem.Web.Client.csproj" />
+  <Project Path="VotingSystem.Web/VotingSystem.Web/VotingSystem.Web.csproj" />
+</Solution>

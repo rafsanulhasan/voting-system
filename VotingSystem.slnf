@@ -1,0 +1,12 @@
+{
+  "solution": {
+    "path": "VotingSystem.slnx",
+    "projects": [
+      "VotingSystem.ApiService\\VotingSystem.ApiService.csproj",
+      "VotingSystem.Shared\\VotingSystem.Shared.csproj",
+      "VotingSystem.Tests\\VotingSystem.Tests.csproj",
+      "VotingSystem.Web\\VotingSystem.Web\\VotingSystem.Web.csproj",
+      "VotingSystem.Web\\VotingSystem.Web.Client\\VotingSystem.Web.Client.csproj"
+    ]
+  }
+}
