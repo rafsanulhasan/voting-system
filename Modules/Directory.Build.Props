@@ -1,0 +1,6 @@
+<Project>
+    <PropertyGroup>
+        <AssemblyName>VotingSystem.Modules.$(MSBuildProjectName)</AssemblyName>
+	    <RootNamespace>VotingSystem.Modules.$(MSBuildProjectName.Replace(" ", "_"))</RootNamespace>
+    </PropertyGroup>
+</Project>
