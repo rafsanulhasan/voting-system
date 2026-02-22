@@ -8,7 +8,7 @@ public static class PollCrudInlineProjection
     {
         return new PollCrudReadModel
         {
-            Id = @event.Id,
+            Id = (Guid)@event.Id,
             Name = @event.Name,
             Question = @event.Question,
             CreatedAt = @event.CreatedAt,

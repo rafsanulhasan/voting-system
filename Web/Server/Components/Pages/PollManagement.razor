@@ -1,0 +1,278 @@
+@page "/polls/manage"
+@rendermode InteractiveServer
+
+<PageTitle>Poll Management</PageTitle>
+
+<h1>Poll Management</h1>
+
+<p>Create, update, delete, and refresh polls.</p>
+
+@if (!string.IsNullOrWhiteSpace(statusMessage))
+{
+    <div class="alert @statusCssClass" role="alert">
+        @statusMessage
+    </div>
+}
+
+<div class="row g-4">
+    <div class="col-12 col-lg-6">
+        <h3>Create Poll</h3>
+        <form @onsubmit="CreatePollAsync">
+            <div class="mb-3">
+                <label class="form-label" for="create-name">Name</label>
+                <input id="create-name" class="form-control" @bind="createName" required />
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="create-question">Question</label>
+                <input id="create-question" class="form-control" @bind="createQuestion" required />
+            </div>
+            <button type="submit" class="btn btn-primary" disabled="@isBusy">Create</button>
+        </form>
+    </div>
+
+    <div class="col-12 col-lg-6">
+        <h3>Update Poll</h3>
+        <form @onsubmit="UpdatePollAsync">
+            <div class="mb-3">
+                <label class="form-label" for="update-id">Poll Id</label>
+                <input id="update-id" class="form-control" @bind="updatePollId" placeholder="GUID" required />
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="update-name">Name</label>
+                <input id="update-name" class="form-control" @bind="updateName" required />
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="update-question">Question</label>
+                <input id="update-question" class="form-control" @bind="updateQuestion" required />
+            </div>
+            <button type="submit" class="btn btn-warning" disabled="@isBusy">Update</button>
+        </form>
+    </div>
+</div>
+
+<div class="row g-4 mt-1">
+    <div class="col-12 col-lg-6">
+        <h3>Delete Poll</h3>
+        <form @onsubmit="DeletePollAsync">
+            <div class="mb-3">
+                <label class="form-label" for="delete-id">Poll Id</label>
+                <input id="delete-id" class="form-control" @bind="deletePollId" placeholder="GUID" required />
+            </div>
+            <button type="submit" class="btn btn-danger" disabled="@isBusy">Delete</button>
+        </form>
+    </div>
+
+    <div class="col-12 col-lg-6">
+        <h3>Existing Polls</h3>
+        <button type="button" class="btn btn-secondary mb-3" @onclick="LoadPollsAsync" disabled="@isBusy">Refresh</button>
+
+        @if (pollSummaries.Count == 0)
+        {
+            <p class="text-muted">No polls found.</p>
+        }
+        else
+        {
+            <ul class="list-group">
+                @foreach (PollSummary pollSummary in pollSummaries)
+                {
+                    <li class="list-group-item list-group-item-action" @onclick="() => OpenPoll(pollSummary.Id)">
+                        @pollSummary.Name
+                    </li>
+                }
+            </ul>
+        }
+    </div>
+</div>
+
+@code {
+    [Inject]
+    private IHttpClientFactory HttpClientFactory { get; set; } = default!;
+
+    [Inject]
+    private NavigationManager NavigationManager { get; set; } = default!;
+
+    private List<PollSummary> pollSummaries = [];
+    private string createName = string.Empty;
+    private string createQuestion = string.Empty;
+    private string updatePollId = string.Empty;
+    private string updateName = string.Empty;
+    private string updateQuestion = string.Empty;
+    private string deletePollId = string.Empty;
+    private string statusMessage = string.Empty;
+    private string statusCssClass = "alert-info";
+    private bool isBusy;
+
+    private sealed record class PollSummary(Guid Id, string Name);
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadPollsAsync();
+    }
+
+    private HttpClient CreatePollApiClient()
+    {
+        HttpClient client = HttpClientFactory.CreateClient("PollApi");
+        client.BaseAddress ??= new Uri(NavigationManager.BaseUri);
+        return client;
+    }
+
+    private async Task LoadPollsAsync()
+    {
+        if (isBusy)
+        {
+            return;
+        }
+
+        isBusy = true;
+
+        try
+        {
+            HttpClient client = CreatePollApiClient();
+            List<PollSummary>? summaries = await client.GetFromJsonAsync<List<PollSummary>>("polls");
+            pollSummaries = summaries ?? [];
+            SetStatus("Poll list refreshed.", isError: false);
+        }
+        catch (Exception exception)
+        {
+            SetStatus($"Failed to load polls: {exception.Message}", isError: true);
+        }
+        finally
+        {
+            isBusy = false;
+        }
+    }
+
+    private async Task CreatePollAsync()
+    {
+        if (isBusy)
+        {
+            return;
+        }
+
+        isBusy = true;
+
+        try
+        {
+            HttpClient client = CreatePollApiClient();
+            FormUrlEncodedContent content = new(new Dictionary<string, string>
+            {
+                ["Name"] = createName,
+                ["Question"] = createQuestion
+            });
+
+            HttpResponseMessage response = await client.PostAsync("polls", content);
+            if (response.IsSuccessStatusCode)
+            {
+                createName = string.Empty;
+                createQuestion = string.Empty;
+                SetStatus("Create request accepted.", isError: false);
+                await LoadPollsAsync();
+                return;
+            }
+
+            SetStatus($"Create failed: {(int)response.StatusCode} {response.ReasonPhrase}", isError: true);
+        }
+        catch (Exception exception)
+        {
+            SetStatus($"Create failed: {exception.Message}", isError: true);
+        }
+        finally
+        {
+            isBusy = false;
+        }
+    }
+
+    private async Task UpdatePollAsync()
+    {
+        if (isBusy)
+        {
+            return;
+        }
+
+        if (!Guid.TryParse(updatePollId, out Guid pollId))
+        {
+            SetStatus("Update failed: Poll Id must be a valid GUID.", isError: true);
+            return;
+        }
+
+        isBusy = true;
+
+        try
+        {
+            HttpClient client = CreatePollApiClient();
+            FormUrlEncodedContent content = new(new Dictionary<string, string>
+            {
+                ["Name"] = updateName,
+                ["Question"] = updateQuestion
+            });
+
+            HttpResponseMessage response = await client.PutAsync($"polls/{pollId}", content);
+            if (response.IsSuccessStatusCode)
+            {
+                SetStatus("Update request accepted.", isError: false);
+                await LoadPollsAsync();
+                return;
+            }
+
+            SetStatus($"Update failed: {(int)response.StatusCode} {response.ReasonPhrase}", isError: true);
+        }
+        catch (Exception exception)
+        {
+            SetStatus($"Update failed: {exception.Message}", isError: true);
+        }
+        finally
+        {
+            isBusy = false;
+        }
+    }
+
+    private async Task DeletePollAsync()
+    {
+        if (isBusy)
+        {
+            return;
+        }
+
+        if (!Guid.TryParse(deletePollId, out Guid pollId))
+        {
+            SetStatus("Delete failed: Poll Id must be a valid GUID.", isError: true);
+            return;
+        }
+
+        isBusy = true;
+
+        try
+        {
+            HttpClient client = CreatePollApiClient();
+            HttpResponseMessage response = await client.DeleteAsync($"polls/{pollId}");
+            if (response.IsSuccessStatusCode)
+            {
+                deletePollId = string.Empty;
+                SetStatus("Delete request accepted.", isError: false);
+                await LoadPollsAsync();
+                return;
+            }
+
+            SetStatus($"Delete failed: {(int)response.StatusCode} {response.ReasonPhrase}", isError: true);
+        }
+        catch (Exception exception)
+        {
+            SetStatus($"Delete failed: {exception.Message}", isError: true);
+        }
+        finally
+        {
+            isBusy = false;
+        }
+    }
+
+    private void SetStatus(string message, bool isError)
+    {
+        statusMessage = message;
+        statusCssClass = isError ? "alert-danger" : "alert-success";
+    }
+
+    private void OpenPoll(Guid pollId)
+    {
+        NavigationManager.NavigateTo($"/poll/{pollId}");
+    }
+}

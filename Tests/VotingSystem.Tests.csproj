@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk.Razor">
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
@@ -8,11 +8,10 @@
     <IsTestProject>true</IsTestProject>
   </PropertyGroup>
 
-
   <ItemGroup>
-    <PackageReference Include="Aspire.Hosting.Testing" />
+    <!-- Core test framework -->
     <PackageReference Include="Microsoft.NET.Test.Sdk" />
-    <PackageReference Include="NetArchTest.Rules" />
+    <PackageReference Include="NSubstitute" />
     <PackageReference Include="NUnit" />
     <PackageReference Include="NUnit.Analyzers">
       <PrivateAssets>all</PrivateAssets>
@@ -20,6 +19,30 @@
     </PackageReference>
     <PackageReference Include="NUnit3TestAdapter" />
     <PackageReference Include="Shouldly" />
+    <!-- Architecture tests -->
+    <PackageReference Include="NetArchTest.Rules" />
+    <!-- Test data generation -->
+    <PackageReference Include="Bogus" />
+    <!-- Blazor UI tests -->
+    <PackageReference Include="bunit" />
+    <!-- Integration / API tests -->
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+    <PackageReference Include="Testcontainers" />
+    <PackageReference Include="Testcontainers.PostgreSql" />
+    <PackageReference Include="WolverineFx.Marten" />
+    <PackageReference Include="WolverineFx.Http" />
+    <PackageReference Include="Testcontainers.Redis" />
+    <PackageReference Include="Testcontainers.RabbitMq" />
+    <!-- Aspire test host -->
+    <PackageReference Include="Aspire.Hosting.Testing" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Modules\Poll\Poll.csproj" />
+    <ProjectReference Include="..\ApiService\VotingSystem.ApiService.csproj" />
+    <ProjectReference Include="..\Web\Server\VotingSystem.Web.csproj">
+      <Aliases>WebAlias</Aliases>
+    </ProjectReference>
   </ItemGroup>
 
   <ItemGroup>
@@ -28,6 +51,8 @@
     <Using Include="Aspire.Hosting.ApplicationModel" />
     <Using Include="Aspire.Hosting.Testing" />
     <Using Include="NUnit.Framework" />
+    <Using Include="Shouldly" />
+    <Using Include="Bogus" />
   </ItemGroup>
 
 </Project>

@@ -17,17 +17,15 @@ public static class DeletePollMessageHandler
         IDocumentSession session,
         CancellationToken ct)
     {
-        bool pollExists = await session.Events
-            .QueryRawEventDataOnly<Domain.Poll>()
-            .Where(p => p.Id == message.Id)
-            .AnyAsync(ct);
-        return pollExists
+        Domain.Poll? poll = await session.Events
+            .AggregateStreamAsync<Domain.Poll>((Guid)message.Id, token: ct);
+        return poll is not null
             ? WolverineContinue.NoProblems
             : new ProblemDetails
             {
                 Title = "Poll not found",
                 Detail = $"No poll with ID {message.Id} was found.",
-                Status = StatusCodes.Status404NotFound
+                Status = StatusCodes.Status404NotFound,
             };
     }
 

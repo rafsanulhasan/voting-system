@@ -2,41 +2,50 @@
 
 namespace VotingSystem.ApiService.Infrastructure.Settings;
 
-internal sealed record class AppSettings(
+internal sealed record class AppSettings
+{
     [Required]
-    DatabaseSettings DatabaseSettings,
-    [Required]
-    MessageBrokerSettings MessagingSettings,
-    [Required]
-    EventStoreSettings EventStoreSettings,
-    [Required]
-    CacheSettings CacheSettings
-);
+    public DatabaseSettings DatabaseSettings { get; init; } = new();
 
-internal sealed record class DatabaseSettings(
     [Required]
-    string ConnectionString,
+    public MessageBrokerSettings MessagingSettings { get; init; } = new();
+
     [Required]
-    string SchemaName
-);
+    public EventStoreSettings EventStoreSettings { get; init; } = new();
 
-internal sealed record class MessageBrokerSettings(
-    string ConnectionString,
-    string QueueName,
-    string ExchangeName,
-    string SchemaName
-);
-
-internal sealed record class EventStoreSettings(
-    string ConnectionString,
-    string SchemaName
-);
-
-internal sealed record class CacheSettings(
     [Required]
-    string ConnectionString,
-    [Required]
-    string CacheInstanceName
-);
+    public CacheSettings CacheSettings { get; init; } = new();
+}
 
+internal sealed record class DatabaseSettings
+{
+    [Required]
+    public string ConnectionString { get; init; } = string.Empty;
+
+    [Required]
+    public string SchemaName { get; init; } = string.Empty;
+}
+
+internal sealed record class MessageBrokerSettings
+{
+    public string ConnectionString { get; init; } = string.Empty;
+    public string QueueName { get; init; } = string.Empty;
+    public string ExchangeName { get; init; } = string.Empty;
+    public string SchemaName { get; init; } = string.Empty;
+}
+
+internal sealed record class EventStoreSettings
+{
+    public string ConnectionString { get; init; } = string.Empty;
+    public string SchemaName { get; init; } = string.Empty;
+}
+
+internal sealed record class CacheSettings
+{
+    [Required]
+    public string ConnectionString { get; init; } = string.Empty;
+
+    [Required]
+    public string CacheInstanceName { get; init; } = string.Empty;
+}
 

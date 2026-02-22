@@ -1,0 +1,14 @@
+@page "/poll/{Id:guid}"
+
+<PageTitle>Poll</PageTitle>
+
+<h1>Poll</h1>
+
+<p>Selected poll id: <strong>@Id</strong></p>
+
+<a href="/polls/manage">Back to Poll Management</a>
+
+@code {
+    [Parameter]
+    public Guid Id { get; set; }
+}

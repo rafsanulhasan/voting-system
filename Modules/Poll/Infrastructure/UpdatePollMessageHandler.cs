@@ -17,11 +17,9 @@ public static class UpdatePollMessageHandler
         IDocumentSession session,
         CancellationToken ct)
     {
-        bool pollExists = await session.Events
-            .QueryRawEventDataOnly<Domain.Poll>()
-            .Where(p => p.Id == message.Id)
-            .AnyAsync(ct);
-        return pollExists
+        Domain.Poll? poll = await session.Events
+            .AggregateStreamAsync<Domain.Poll>((Guid)message.Id, token: ct);
+        return poll is not null
             ? WolverineContinue.NoProblems
             : new ProblemDetails
             {

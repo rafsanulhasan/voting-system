@@ -2,6 +2,16 @@ using VotingSystem.Web.Components;
 
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 
+builder.Services.AddHttpClient("PollApi", static (serviceProvider, client) =>
+{
+    IConfiguration configuration = serviceProvider.GetRequiredService<IConfiguration>();
+    string? baseUrl = configuration["PollApi:BaseUrl"];
+    if (!string.IsNullOrWhiteSpace(baseUrl))
+    {
+        client.BaseAddress = new Uri(baseUrl);
+    }
+});
+
 // Add services to the container.
 builder.Services
     .AddRazorComponents()

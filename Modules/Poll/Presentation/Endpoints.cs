@@ -5,6 +5,8 @@ using LanguageExt.Common;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
+using VotingSystem.Modules.Poll.Domain;
+
 using Wolverine;
 using Wolverine.Http;
 
@@ -13,14 +15,14 @@ namespace VotingSystem.Modules.Poll.Presentation;
 public static class Endpoints
 {
     [WolverineGet("/polls")]
-    public static async IAsyncEnumerable<string> GetAllPolls(
+    public static async IAsyncEnumerable<PollSummaryResponse> GetAllPolls(
         [FromServices] IMessageBus messageBus,
         [System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken ct)
     {
         IAsyncEnumerable<Domain.Poll> stream = await messageBus.InvokeAsync<IAsyncEnumerable<Domain.Poll>>(new GetAllPollsRequest(), ct, 60.Seconds());
         await foreach (Domain.Poll poll in stream.WithCancellation(ct))
         {
-            yield return poll.Name;
+            yield return new PollSummaryResponse((Guid)poll.Id, poll.Name);
         }
     }
 

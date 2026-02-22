@@ -17,10 +17,19 @@ public static class CreatePollMessageHandler
         IDocumentSession session,
         CancellationToken ct)
     {
-        bool exists = await session.Events
-            .QueryRawEventDataOnly<Domain.Poll>()
-            .Where(p => p.Name == message.Name || p.Id == message.Id)
-            .AnyAsync(ct);
+        // Query PollCreated events by name. QueryRawEventDataOnly<PollCreated> queries the
+        // mt_events table for events whose data type is PollCreated (the event type, not the
+        // aggregate). Using Poll here would always return empty — Poll is an aggregate, not
+        // an event type stored in mt_events.
+        bool existsByName = await session.Events
+            .QueryRawEventDataOnly<PollCreated>()
+            .AnyAsync(p => p.Name == message.Name, ct);
+
+        // Check by stream ID (avoids PollId in LINQ — Marten cannot generate SQL for custom value types).
+        bool existsById = await session.Events
+            .FetchStreamStateAsync((Guid)message.Id, ct) is not null;
+
+        bool exists = existsByName || existsById;
         return exists
             ? new ProblemDetails
             {

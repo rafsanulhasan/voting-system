@@ -39,7 +39,7 @@ builder
     .AddEnvironmentVariables()
     .AddUserSecrets(typeof(Program).Assembly);
 
-AppSettings appSettings = builder.Configuration.Get<AppSettings>()
+AppSettings appSettings = builder.Configuration.GetSection(nameof(AppSettings)).Get<AppSettings>()
                        ?? throw new InvalidOperationException("Failed to bind AppSettings from configuration.");
 
 // Add services to the container.
@@ -98,8 +98,9 @@ builder.Host.UseWolverine(options =>
 
     options.Policies.AutoApplyTransactions();
 });
+builder.Services.AddWolverineHttp();
 
-IConnectionMultiplexer connectionMultiplexer = await ConnectionMultiplexer.ConnectAsync(builder.Configuration.GetConnectionString("Redis")!);
+IConnectionMultiplexer connectionMultiplexer = await ConnectionMultiplexer.ConnectAsync(redisConnectionString);
 
 builder.Services.AddMemoryCache();
 builder.Services.AddDistributedMemoryCache();

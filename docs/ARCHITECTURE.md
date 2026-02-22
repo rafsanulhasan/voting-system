@@ -426,3 +426,79 @@ VotingSystem.ApiService (composition root)
 | RabbitMQ | `rabbitmq:4.2.4-management` | 15672 (mgmt), 5672 (AMQP) |
 | API | Custom Dockerfile | — |
 | Web App | Custom Dockerfile | — |
+
+---
+
+## 14. Test Suite
+
+All tests live in `Tests/VotingSystem.Tests.csproj` under a feature-based folder structure mirroring the slice layout.
+
+### 14.1 Test Infrastructure
+
+| Component | Location | Purpose |
+|-----------|----------|---------|
+| `PostgresFixture` | `Tests/Shared/Fixtures/PostgresFixture.cs` | Shared Testcontainers PostgreSQL fixture (`postgres:17-alpine`) |
+| `RedisFixture` | `Tests/Shared/Fixtures/RedisFixture.cs` | Shared Testcontainers Redis fixture (`redis:7-alpine`) |
+| `PollFakers` | `Tests/Shared/TestData/PollFakers.cs` | Centralized Bogus fakers for all Poll domain types |
+| `BunitTestBase` | `Tests/Polls/UI/BunitTestBase.cs` | Base class wrapping `BunitContext` for Blazor UI tests |
+
+`PollFakers` provides pre-built `Faker<T>` instances for every domain type (`CreatePoll`, `CreatePollMessage`, `UpdatePollMessage`, `DeletePollMessage`, `PollCreated`, `PollUpdated`, `PollDeleted`) plus a `BuildPollCreated(PollId?)` convenience helper. All fake IDs use `PollId.New()` (`Guid.CreateVersion7()` — never `Guid.NewGuid()`).
+
+### 14.2 Architecture Tests
+
+| File | What It Enforces |
+|------|-----------------|
+| `Tests/Architecture/SealedClassTests.cs` | Every concrete class in the Poll assembly is `sealed` |
+| `Tests/Architecture/DomainPurityTests.cs` | `Domain/` folder has zero references to ASP.NET Core, Wolverine, Marten, Redis, or EF Core |
+| `Tests/Architecture/DependencyRuleTests.cs` | Clean Architecture layer dependency rules (Domain ← App ← Infra ← Presentation) |
+| `Tests/Architecture/NamingConventionTests.cs` | Handler suffix, Endpoint suffix, sealed events |
+| `Tests/Architecture/EventImmutabilityTests.cs` | All domain events are `sealed record` types |
+| `Tests/Polls/Architecture/PollsDependencyTests.cs` | Poll-slice–specific CA rules and `IMessage`/`ICommand` namespace placement |
+
+### 14.3 Unit Tests
+
+| File | Subject | Coverage |
+|------|---------|---------|
+| `Tests/Polls/Unit/PollTests.cs` | `Poll` aggregate | `Create()`, all `Apply()` overloads, null guards, wrong-ID guards, state transitions |
+| `Tests/Polls/Unit/PollIdTests.cs` | `PollId` value object | `New()` uses GUIDv7, `TryParse` (valid V7 → Some, empty → None, null → Faulted, V4 → Faulted), implicit conversion |
+| `Tests/Polls/Unit/PollCrudInlineProjectionTests.cs` | `PollCrudInlineProjection` | `Create()` from `PollCreated`, `Apply(PollUpdated)`, `Apply(PollDeleted)`, record immutability (`with`) |
+
+### 14.4 Integration Tests
+
+| File | Subject | Infrastructure |
+|------|---------|---------------|
+| `Tests/Polls/Integration/PollMessageHandlerTests.cs` | `CreatePollMessageHandler`, `UpdatePollMessageHandler`, `DeletePollMessageHandler` — Validate + Handle | Testcontainers PostgreSQL + Marten event store |
+| `Tests/Polls/Integration/PollServiceTests.cs` | `PollService` (query methods), `CachedPollService` (decorator cache miss/hit) | Testcontainers PostgreSQL + Redis |
+
+The integration tests use a `file`-scoped `NoOpMartenOutbox : IMartenOutbox` stub that implements the full `IMessageBus` / `ICommandBus` interface hierarchy as no-ops, isolating the Marten event-store behavior under test from the Wolverine messaging layer.
+
+### 14.5 API Tests
+
+| File | Subject | Assertions |
+|------|---------|-----------|
+| `Tests/Polls/Api/PollEndpointTests.cs` | `CreatePollEndpoint`, `GetPollEndpoint`, `DeletePollEndpoint` | `202 Accepted` for valid create/delete, `400` for empty name or empty GUID, `200` for list, `404` for non-existent poll |
+
+API tests use `WebApplicationFactory<Program>` against a full Testcontainers (PostgreSQL + Redis + RabbitMQ) stack, overriding all connection strings via `UseSetting`. The `Program` type resolves to `VotingSystem.ApiService` — the Web project reference carries `<Aliases>WebAlias</Aliases>` to prevent type ambiguity.
+
+### 14.6 Blazor UI Tests
+
+| File | Component | What It Tests |
+|------|-----------|--------------|
+| `Tests/Polls/UI/PollComponentTests.cs` | `Poll.razor` | `Id` route parameter renders, back-link href, page title contains "Poll" |
+| `Tests/Polls/UI/PollManagementComponentTests.cs` | `PollManagement.razor` | Create form renders, "No polls found" message, poll list with fake data, error alert on HTTP failure, delete/update form fields |
+
+UI tests use inline `FakeHttpClientFactory` / `FakeHttpClientHandler` / `ThrowingHttpClientHandler` stubs registered via `Context.Services.AddSingleton<IHttpClientFactory>()` so no network calls are made. The Web project is accessed via `extern alias WebAlias;` to avoid ambiguity with the API's `Program` class.
+
+### 14.7 Key Technical Constraints Observed During Implementation
+
+The following constraints apply to the test project and must never be violated:
+
+1. **`GuidV7` only** — `Guid.CreateVersion7()` / `PollId.New()` everywhere; `Guid.NewGuid()` is never used.
+2. **No analyzer suppression** — `TreatWarningsAsErrors`, `NoWarn`, `#pragma warning disable`, and `[SuppressMessage]` must not be added to the test project to silence real code-quality violations. Every analyzer error must be fixed at the root cause.
+3. **Testcontainers builder images via constructor** — use `new PostgreSqlBuilder("postgres:17-alpine")` (not the obsolete parameterless constructor + `WithImage(...)`).
+4. **bUnit 2.x API** — use `Context.Render<T>(...)` (not the obsolete `Context.RenderComponent<T>(...)`); use `BunitContext` (not `TestContext`).
+5. **`WolverineContinue`** is in namespace `Wolverine.Http` — always `using Wolverine.Http;`.
+6. **`AutoCreate`** is in namespace `JasperFx` (moved from `Weasel.Core` in Weasel 8.x) — always `using JasperFx;`.
+7. **`IMartenOutbox`** extends `IMessageBus` extends `ICommandBus` — any stub must implement the full interface hierarchy.
+8. **`NUnit1032`** — disposable fields must be disposed with individual `await field.DisposeAsync()` statements in `[OneTimeTearDown]`; wrapping in `Task.WhenAll` defeats the analyzer.
+9. **`extern alias WebAlias`** — when the Web project reference carries `<Aliases>WebAlias</Aliases>`, every type from that assembly must be qualified with `WebAlias::` in test files.
